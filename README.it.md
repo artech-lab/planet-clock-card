@@ -9,8 +9,8 @@
 
 Una card per le plance di Home Assistant che mostra a colpo d'occhio giorno, notte e luna. La Terra, vista da
 sopra il polo, è il quadrante di un orologio di 24 ore: gli esagoni si rimpiccioliscono dove è notte, l'anello
-ha i colori del cielo di casa tua e la luna percorre le ore in cui è sopra l'orizzonte. Trascina per vedere
-qualsiasi altro momento. Niente da configurare, niente da scaricare, nessun cloud.
+ha i colori del cielo di casa tua e la luna percorre le ore in cui è sopra l'orizzonte. Tutto si
+muove da solo con l'ora. Niente da configurare, niente da scaricare, nessun cloud.
 
 <img src="https://raw.githubusercontent.com/artech-lab/planet-clock-card/main/images/preview.png" alt="La card di pomeriggio con tema scuro, in italiano con tema chiaro e in una notte di luna piena" width="820">
 
@@ -24,8 +24,7 @@ qualsiasi altro momento. Niente da configurare, niente da scaricare, nessun clou
 - **Il cielo della tua giornata**: un anello di 24 ore sfumato con la luce di casa tua, ora per ora.
 - **La luna com'è davvero**: fase e illuminazione reali, e un arco esterno sulle ore in cui è sopra
   l'orizzonte.
-- **Da esplorare**: trascina l'anello su un'ora e il globo la segue; continua a girare per passare al giorno dopo
-  o a quello prima. La card torna al presente dopo un minuto, o con un tocco.
+- **Sempre il presente**: la Terra, la lancetta e la luna si muovono da sole con l'ora.
 - **Quello che conta, a parole**: quanto manca alla prossima alba o al prossimo tramonto, e due riquadri per
   sole e luna.
 - **La luce di oggi**, una sezione da aprire: prima e ultima luce, alba, mezzogiorno solare, tramonto, ora
@@ -80,8 +79,6 @@ Come si legge:
 - **Esagoni**: grandi dove è giorno, piccoli dove è notte.
 - **Arco esterno**: le ore della giornata in cui la luna è sopra il tuo orizzonte; la luna sta nella sua
   posizione attuale, con la sua fase attuale.
-- **Trascina l'anello** per saltare a un'ora della giornata; un giro completo è un giorno. Il globo non si può
-  muovere: segue l'ora da solo. Da tastiera: frecce ±10 minuti, Pag su / Pag giù ±1 ora, Home per tornare.
 - Tocca un riquadro per aprire i dettagli del sole o della luna.
 
 <img src="https://raw.githubusercontent.com/artech-lab/planet-clock-card/main/images/themes.png" alt="La card con un tema verde acqua e ambra e con un tema viola e rosa" width="700">
@@ -100,7 +97,6 @@ Ogni opzione è disponibile nell'editor visuale. Sono tutte facoltative.
 | `show_tiles` | `true` | Mostra i due riquadri di sole e luna |
 | `show_details` | `true` | Mostra la sezione "La luce di oggi" |
 | `details_open` | `false` | Sezione aperta quando si apre la card |
-| `auto_return` | `60` | Secondi prima di tornare al presente dopo aver spostato l'ora; `0` mai |
 | `latitude`, `longitude` | casa | Mostra un altro luogo; l'orologio resta quello di Home Assistant |
 | `entity` | `sun.sun` | Entità aperta dal riquadro del sole |
 | `moon_entity` | integrazione Luna | Entità aperta dal riquadro della luna |

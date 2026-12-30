@@ -10,8 +10,6 @@ show_hours: true
 show_tiles: true
 show_details: true
 details_open: true
-# Seconds before the card goes back to the present after you move the time; 0 = never.
-auto_return: 120
 # Another place instead of the Home Assistant home. The clock stays that of Home Assistant.
 latitude: -33.9
 longitude: 151.2

@@ -28,7 +28,7 @@
  * are written as \u escapes with a comment; `npm test` checks the encoding.
  */
 
-const PCC_VERSION = "1.1.0";
+const PCC_VERSION = "1.2.0";
 const PCC_TAG = "planet-clock-card";
 const PCC_EDITOR_TAG = PCC_TAG + "-editor";
 const PCC_REPO_URL = "https://github.com/artech-lab/planet-clock-card";
@@ -42,8 +42,7 @@ const PCC_DEFAULTS = {
   show_moon: true,
   show_tiles: true,
   show_details: true,
-  details_open: false,
-  auto_return: 60
+  details_open: false
 };
 
 /* ------------------------------------------------------------------ */
@@ -68,10 +67,7 @@ const PCC_I18N = {
     moon_down: "below the horizon",
     dur_min: "{m} min",
     dur_hours: "{h} h {m}",
-    now: "Back to now",
-    dial: "Time shown on the globe",
     globe: "The Earth seen from above the pole, with the night side",
-    dial_value: "{d}, {t}. {s}",
     details: "Today's light",
     first_light: "First light",
     sunrise: "Sunrise",
@@ -100,7 +96,6 @@ const PCC_I18N = {
     ed_show_tiles: "Sun and moon tiles",
     ed_show_details: "Today's light section",
     ed_details_open: "Section open at start",
-    ed_auto_return: "Seconds before returning to now (0: never)",
     ed_latitude: "Latitude",
     ed_longitude: "Longitude",
     ed_entity: "Sun entity (opened with a tap)",
@@ -127,10 +122,7 @@ const PCC_I18N = {
     moon_down: "sotto l'orizzonte",
     dur_min: "{m} min",
     dur_hours: "{h} h {m}",
-    now: "Torna ad adesso",
-    dial: "Ora mostrata sul globo",
     globe: "La Terra vista dal polo, con la parte in ombra",
-    dial_value: "{d}, {t}. {s}",
     details: "La luce di oggi",
     first_light: "Prima luce",
     sunrise: "Alba",
@@ -159,7 +151,6 @@ const PCC_I18N = {
     ed_show_tiles: "Riquadri di sole e luna",
     ed_show_details: "Sezione La luce di oggi",
     ed_details_open: "Sezione aperta all'avvio",
-    ed_auto_return: "Secondi prima di tornare ad adesso (0: mai)",
     ed_latitude: "Latitudine",
     ed_longitude: "Longitudine",
     ed_entity: "Entità del sole (si apre con un tocco)",
@@ -186,10 +177,7 @@ const PCC_I18N = {
     moon_down: "unter dem Horizont",
     dur_min: "{m} Min.",
     dur_hours: "{h} Std. {m}",
-    now: "Zurück zu jetzt",
-    dial: "Auf dem Globus gezeigte Uhrzeit",
     globe: "Die Erde vom Pol aus gesehen, mit der Nachtseite",
-    dial_value: "{d}, {t}. {s}",
     details: "Das Licht heute",
     first_light: "Erstes Licht",
     sunrise: "Sonnenaufgang",
@@ -218,7 +206,6 @@ const PCC_I18N = {
     ed_show_tiles: "Kacheln für Sonne und Mond",
     ed_show_details: "Abschnitt Das Licht heute",
     ed_details_open: "Abschnitt beim Start geöffnet",
-    ed_auto_return: "Sekunden bis zur Rückkehr zu jetzt (0: nie)",
     ed_latitude: "Breite",
     ed_longitude: "Länge",
     ed_entity: "Sonnen-Entität (öffnet sich beim Tippen)",
@@ -969,7 +956,7 @@ ha-card { overflow: hidden; padding: 16px; height: 100%; box-sizing: border-box;
   color: var(--primary-text-color); }
 button { font: inherit; color: inherit; border: none; margin: 0; padding: 0; background: none; text-align: start; }
 button:not(:disabled) { cursor: pointer; }
-button:focus-visible, .ring:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
 [hidden] { display: none !important; }
 .head { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .ico { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none;
@@ -980,14 +967,8 @@ button:focus-visible, .ring:focus-visible { outline: 2px solid var(--primary-col
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .next { text-align: end; flex: none; max-width: 55%; }
 .next .n1 { font-size: 20px; font-weight: 500; line-height: 24px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.now { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none;
-  color: var(--pcc-sun-text); background: rgba(255, 179, 0, .2); }
 .stage { position: relative; margin: 0 -16px; display: flex; justify-content: center; }
 canvas { display: block; flex: none; }
-.ring, .globe { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; }
-.ring { width: calc(316px * var(--k, 1)); height: calc(316px * var(--k, 1)); cursor: grab; touch-action: none; }
-.globe { width: calc(212px * var(--k, 1)); height: calc(212px * var(--k, 1)); cursor: default; touch-action: auto; }
-.drag .ring { cursor: grabbing; }
 .tiles { display: flex; flex-wrap: wrap; gap: 8px; }
 .tile { flex: 1 1 140px; min-width: 0; min-height: 56px; box-sizing: border-box; border-radius: 12px; padding: 8px 10px;
   display: flex; align-items: center; gap: 10px; }
@@ -1025,7 +1006,6 @@ class PlanetClockCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this._time = null;       /* chosen instant, or null for "now" */
     this._colors = {};
     this._moonArt = {};
     this._ringArt = {};
@@ -1075,11 +1055,6 @@ class PlanetClockCard extends HTMLElement {
 
   disconnectedCallback() {
     clearInterval(this._timer);
-    clearTimeout(this._back);
-    cancelAnimationFrame(this._raf);
-    this._raf = this._anim = 0;
-    this._grab = null;
-    this._time = null;
     if (this._ro) this._ro.disconnect();
   }
 
@@ -1114,10 +1089,9 @@ class PlanetClockCard extends HTMLElement {
       this._colors = {};
       this._sig = "";
     }
-    const t = this._time === null ? Math.floor(Date.now() / PCC_MIN) * PCC_MIN : this._time;
-    const sig = t + "|" + (this._time === null);
-    if (sig === this._sig) return;
-    this._sig = sig;
+    const t = Math.floor(Date.now() / PCC_MIN) * PCC_MIN;
+    if (t === this._sig) return;
+    this._sig = t;
     this._show(t);
   }
 
@@ -1141,12 +1115,9 @@ class PlanetClockCard extends HTMLElement {
     <div class="ico"><ha-icon icon="mdi:earth"></ha-icon></div>
     <div class="tx"><div class="t1" id="name"></div><div class="t2" id="sub"></div></div>
     <div class="next"><div class="n1" id="big"></div><div class="t2" id="bigl"></div></div>
-    <button type="button" class="now" id="now" aria-label="${T("now")}" title="${T("now")}" hidden><ha-icon icon="mdi:restore"></ha-icon></button>
   </div>
   <div class="stage" id="stage">
     <canvas id="cv" role="img" aria-label="${T("globe")}"></canvas>
-    <div class="ring" id="ring" role="slider" tabindex="0" aria-label="${T("dial")}" aria-valuemin="0" aria-valuemax="1439"></div>
-    <div class="globe" id="globe"></div>
   </div>
   ${c.show_tiles ? `<div class="tiles">
     ${tile("sun", this._hass.states[sunId] ? sunId : null, `<ha-icon icon="mdi:white-balance-sunny"></ha-icon>${pair("su1", "su2")}`)}
@@ -1160,8 +1131,6 @@ class PlanetClockCard extends HTMLElement {
     this._el("name").textContent = c.name === undefined || c.name === null || c.name === "" ? this._t("title") : c.name;
     this._canvas = this._el("cv");
     this._width = 0;
-    this._pointer(this._el("ring"));
-    this._el("ring").addEventListener("keydown", (ev) => this._key(ev));
     this._resize();
   }
 
@@ -1190,10 +1159,6 @@ class PlanetClockCard extends HTMLElement {
       el.querySelector(".v").textContent = x.v;
       el.querySelector(".n").textContent = x.n || "";
     });
-    this._el("now").hidden = this._time === null;
-    const ring = this._el("ring");
-    ring.setAttribute("aria-valuenow", String(pccClamp(Math.round((t - m.d0) / PCC_MIN), 0, 1439)));
-    ring.setAttribute("aria-valuetext", this._t("dial_value", { d: m.date, t: m.clock, s: m.big + " " + m.bigLabel }));
     this._paint();
   }
 
@@ -1210,7 +1175,6 @@ class PlanetClockCard extends HTMLElement {
     this._width = w;
     this._dpr = dpr;
     this._k = k;
-    this._el("stage").style.setProperty("--k", k.toFixed(4));
     cv.style.width = (PCC_W * k).toFixed(1) + "px";
     cv.style.height = (PCC_H * k).toFixed(1) + "px";
     cv.width = Math.round(PCC_W * k * dpr);
@@ -1355,85 +1319,9 @@ class PlanetClockCard extends HTMLElement {
 
   /* ---- interaction ---- */
 
-  /* Moves to the instant t. */
-  _go(t) {
-    this._time = Math.round(t / PCC_MIN) * PCC_MIN;
-    this._later();
-    if (this._raf) return;
-    this._raf = requestAnimationFrame(() => { this._raf = 0; this._update(); });
-  }
-
-  /* Restarts the countdown to go back to now. */
-  _later() {
-    clearTimeout(this._back);
-    const s = pccNumber(this._config.auto_return);
-    if (s > 0) this._back = setTimeout(() => this._return(), s * 1000);
-  }
-
-  _return() {
-    clearTimeout(this._back);
-    cancelAnimationFrame(this._anim);
-    if (this._time === null) return;
-    const done = () => { this._time = null; this._sig = ""; this._update(); };
-    const from = this._time;
-    const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (still) { done(); return; }
-    const start = performance.now();
-    const step = () => {
-      const k = Math.min(1, (performance.now() - start) / 600);
-      if (k >= 1) { done(); return; }
-      this._time = Math.round(pccMix(from, Date.now(), 1 - Math.pow(1 - k, 3)) / PCC_MIN) * PCC_MIN;
-      this._update();
-      this._anim = requestAnimationFrame(step);
-    };
-    this._anim = requestAnimationFrame(step);
-  }
-
-  /* Angle of the pointer around the centre, as an hour angle. */
-  _angle(ev) {
-    const r = this._canvas.getBoundingClientRect();
-    const k = r.width / PCC_W;
-    const x = (ev.clientX - r.left) / k - PCC_CX;
-    const y = (ev.clientY - r.top) / k - PCC_CY;
-    return Math.atan2(this._place.lat < 0 ? x : -x, -y);
-  }
-
-  /* The hand jumps under the finger that touches the ring. The globe covers the
-     ring and has no listeners: it only follows the time, and the page scrolls. */
-  _pointer(el) {
-    const turnTo = (ev) => {
-      const now = this._time === null ? Date.now() : this._time;
-      let d = this._angle(ev) - pccHourAngle(now, this._place.lon);
-      d -= PCC_TAU * Math.round(d / PCC_TAU);
-      if (d) this._go(now + d / PCC_TAU * PCC_DAY);
-    };
-    el.addEventListener("pointerdown", (ev) => {
-      if (ev.button) return;
-      cancelAnimationFrame(this._anim);
-      this._grab = ev.pointerId;
-      try { el.setPointerCapture(ev.pointerId); } catch (e) { /* synthetic pointer */ }
-      this._el("stage").classList.add("drag");
-      turnTo(ev);
-    });
-    el.addEventListener("pointermove", (ev) => { if (this._grab === ev.pointerId) turnTo(ev); });
-    const end = () => { this._grab = null; this._el("stage").classList.remove("drag"); };
-    ["pointerup", "pointercancel", "lostpointercapture"].forEach((n) => el.addEventListener(n, end));
-  }
-
-  _key(ev) {
-    const step = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10, PageUp: 60, PageDown: -60 }[ev.key];
-    if (step) {
-      cancelAnimationFrame(this._anim);
-      this._go((this._time === null ? Date.now() : this._time) + step * PCC_MIN);
-    } else if (ev.key === "Home" || ev.key === "Escape") this._return();
-    else return;
-    ev.preventDefault();
-  }
-
   _click(ev) {
     const el = ev.target.closest && ev.target.closest("button");
     if (!el) return;
-    if (el.id === "now") { this._return(); this._el("ring").focus({ preventScroll: true }); return; }
     if (el.id === "sec") {
       this._open = !this._open;
       el.setAttribute("aria-expanded", String(this._open));
@@ -1473,8 +1361,7 @@ function pccEditorSchema() {
       { name: "land_color", selector: { ui_color: {} } }
     ] },
     { type: "expandable", name: "", title: "display", icon: "mdi:eye-outline", schema: [
-      { type: "grid", name: "", schema: ["show_moon", "show_hours", "show_tiles", "show_details", "details_open"].map(bool) },
-      { name: "auto_return", selector: { number: { min: 0, max: 600, step: 5, mode: "box", unit_of_measurement: "s" } } }
+      { type: "grid", name: "", schema: ["show_moon", "show_hours", "show_tiles", "show_details", "details_open"].map(bool) }
     ] },
     { type: "expandable", name: "", title: "place", icon: "mdi:map-marker-outline", schema: [
       { type: "grid", name: "", schema: [

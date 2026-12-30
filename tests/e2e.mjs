@@ -71,7 +71,6 @@ assert.match(await q("#big"), /^1 h \d\d$/);
 assert.equal(await q("#bigl"), "to sunset");
 assert.match(await q("#su1"), /^Sunset 16:\d\d$/);
 assert.equal(await q("#mo1"), "Last quarter");
-assert.equal(await q("#now"), null, "no reset button while the card shows now");
 assert.equal(await q(".hint"), null, "no hint at the bottom");
 assert.equal(await page.evaluate(() => window.card.shadowRoot.querySelectorAll('[id="play"], .play').length), 0);
 assert.ok((await pixel(215, 63))[2] > 180, "the ring is blue near noon");
@@ -93,75 +92,57 @@ await page.evaluate(() => {
 assert.deepEqual(await page.evaluate(() => window.more), ["sensor.missing"]);
 console.log("ok - more-info");
 
-// 3. dragging on the ring, the reset button and the automatic return
+// 3. nothing moves the time: not a drag, not the keyboard
+/* the hand: angle in degrees, clockwise from the top, of its orange end on the ring */
+const hand = () => page.evaluate(() => {
+  const c = window.card.shadowRoot.getElementById("cv");
+  const g = c.getContext("2d");
+  const s = c.width / 430;
+  const hits = [];
+  for (let a = -180; a < 180; a++) {
+    const x = 215 + 123 * Math.sin(a * Math.PI / 180);
+    const y = 186 - 123 * Math.cos(a * Math.PI / 180);
+    const d = g.getImageData(Math.round(x * s), Math.round(y * s), 1, 1).data;
+    if (d[0] > 250 && Math.abs(d[1] - 143) < 6 && d[2] < 10) hits.push(a);
+  }
+  return hits.length ? hits.reduce((x, y) => x + y) / hits.length : null;
+});
 let c = await dial();
-await page.mouse.move(c.x, c.y + 123 * c.k);
-await page.mouse.down();
-await page.clock.runFor(50);
-const night = await q("#sub");
-assert.match(night, /, (23|00):\d\d$/, "the bottom of the ring is midnight, got " + night);
-assert.equal(await q("#bigl"), "to sunrise");
-await page.mouse.move(c.x - 123 * c.k, c.y, { steps: 6 });
-await page.mouse.up();
-await page.clock.runFor(50);
-assert.match(await q("#sub"), /, 18:\d\d$/, "the left of the ring is six in the afternoon");
-assert.notEqual(await q("#now"), null);
-await page.evaluate(() => window.card.shadowRoot.getElementById("now").click());
-await page.clock.runFor(1000);
-assert.equal(await q("#sub"), "Dec 30, 15:20");
-assert.equal(await q("#now"), null);
-await page.mouse.click(c.x + 123 * c.k, c.y);
-await page.clock.runFor(50);
-assert.match(await q("#sub"), /, 0[56]:\d\d$/);
-await page.clock.runFor(62000);
-assert.equal(await q("#sub"), "Dec 30, 15:21", "back to now after a minute");
-console.log("ok - drag, reset, automatic return");
-
-// 4. the globe cannot be moved: it only follows the time, and the page scrolls under the finger
-c = await dial();
-const still = await q("#sub");
-for (const r of [60, 98]) {
-  await page.mouse.move(c.x, c.y - r * c.k);
+const sub = await q("#sub");
+const start = await hand();
+assert.ok(start < -20 && start > -60, "the afternoon is on the left, got " + start);
+const rad = start * Math.PI / 180;
+for (const [x, y] of [[123 * Math.sin(rad), -123 * Math.cos(rad)], [0, -60], [0, 123], [0, 0]]) {
+  await page.mouse.move(c.x + x * c.k, c.y + y * c.k);
   await page.mouse.down();
-  await page.mouse.move(c.x - r * c.k, c.y, { steps: 6 });
+  await page.mouse.move(c.x + 90 * c.k, c.y + 90 * c.k, { steps: 6 });
   await page.mouse.up();
   await page.clock.runFor(50);
-  assert.equal(await q("#sub"), still, "dragging the globe does nothing at " + r);
+  assert.equal(await q("#sub"), sub, "dragging from " + x + ", " + y);
 }
-assert.equal(await q("#now"), null);
+assert.equal(await hand(), start);
 assert.deepEqual(await page.evaluate(() => {
-  const s = getComputedStyle(window.card.shadowRoot.getElementById("globe"));
-  return [s.touchAction, s.cursor];
-}), ["auto", "default"]);
-/* going round the ring, instead, changes the day */
-await page.mouse.move(c.x, c.y - 123 * c.k);
-await page.mouse.down();
-for (let i = 1; i <= 36; i++) {
-  const a = i / 36 * 2 * Math.PI;
-  await page.mouse.move(c.x - 123 * c.k * Math.sin(a), c.y - 123 * c.k * Math.cos(a));
-  await page.clock.runFor(20);
-}
-await page.mouse.up();
-await page.clock.runFor(50);
-assert.match(await q("#sub"), /^Dec 31, 12:\d\d$/, "a full turn of the ring is a day");
-console.log("ok - globe");
+  const r = window.card.shadowRoot;
+  return [r.querySelectorAll('[role="slider"], [tabindex], #now').length, getComputedStyle(r.getElementById("cv")).touchAction];
+}), [0, "auto"], "no control on the dial, and the page scrolls under the finger");
+console.log("ok - the dial cannot be moved");
 
-// 5. keyboard
-await mount({ auto_return: 0 });
-await page.evaluate(() => window.card.shadowRoot.getElementById("ring").focus());
-await page.keyboard.press("ArrowRight");
-await page.clock.runFor(50);
-await page.keyboard.press("PageUp");
-await page.clock.runFor(50);
-const kb = await q("#sub");
-assert.match(kb, /^Dec 30, 16:3\d$/);
-assert.ok((await page.evaluate(() => window.card.shadowRoot.getElementById("ring").getAttribute("aria-valuetext"))).startsWith(kb));
-await page.clock.runFor(700000);
-assert.equal(await q("#sub"), kb, "auto_return: 0 never goes back");
-await page.keyboard.press("Home");
-await page.clock.runFor(1000);
-assert.equal(await q("#now"), null);
-console.log("ok - keyboard");
+// 4. the hand and the Earth follow the time by themselves
+const earth = () => page.evaluate(() => {
+  const k = window.card.shadowRoot.getElementById("cv");
+  return k.getContext("2d").getImageData(Math.round(k.width * 0.4), Math.round(k.height * 0.55), 200, 100).data.join();
+});
+const land = await earth();
+await page.clock.runFor(3600000);
+assert.equal(await q("#sub"), "Dec 30, 16:20");
+assert.ok(Math.abs(await hand() - start + 15) < 2, "an hour is 15 degrees");
+assert.notEqual(await earth(), land, "the Earth has turned");
+console.log("ok - follows the time");
+
+// 5. an option of the past does no harm
+await mount({ auto_return: 5, show_hint: true });
+assert.match(await q("#sub"), /^Dec 30, 16:2\d$/);
+console.log("ok - old options");
 
 // 6. details section
 assert.match(await q("#secx"), /^8 h \d\d$/);
@@ -211,10 +192,8 @@ console.log("ok - colours");
 
 // 9. southern hemisphere: the afternoon is on the right
 await mount({ latitude: -34, longitude: 18.4 }, "en", { config: { latitude: 50, longitude: 8, time_zone: "Africa/Johannesburg" } });
-c = await dial();
-await page.mouse.click(c.x + 123 * c.k, c.y);
-await page.clock.runFor(50);
-assert.match(await q("#sub"), /, 18:\d\d$/);
+const right = await hand();
+assert.ok(right > 40 && right < 90, "got " + right);
 console.log("ok - southern hemisphere");
 
 // 10. polar night, no location, wrong configuration

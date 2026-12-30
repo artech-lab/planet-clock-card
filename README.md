@@ -9,8 +9,8 @@
 
 A Home Assistant dashboard card that shows day, night and moon at a glance. The Earth, seen from above the
 pole, is the dial of a 24-hour clock: its hexagons shrink where it is night, the ring around it has the
-colours of the sky at your home, and the moon runs along the hours when it is up. Drag to see any other
-moment. Nothing to configure, nothing to download, no cloud.
+colours of the sky at your home, and the moon runs along the hours when it is up. It all
+moves by itself with the time. Nothing to configure, nothing to download, no cloud.
 
 <img src="https://raw.githubusercontent.com/artech-lab/planet-clock-card/main/images/preview.png" alt="The card in the afternoon in dark theme, in Italian with light theme, and on a night with a full moon" width="820">
 
@@ -24,8 +24,7 @@ moment. Nothing to configure, nothing to download, no cloud.
 - **The sky of your day**: a softly blended 24-hour ring with the light at your home, hour by hour.
 - **The moon as it is**: real phase and illumination, and an outer arc over the hours when it is above the
   horizon.
-- **Explore**: drag the ring to a time and the globe follows; keep going round to reach the next or the previous
-  day. The card returns to the present after a minute, or with a tap.
+- **Always the present**: the Earth, the hand and the moon move by themselves with the time.
 - **What matters, in words**: time left to the next sunrise or sunset, and two tiles for sun and moon.
 - **Today's light**, a section you can open: first and last light, sunrise, solar noon, sunset, golden hour,
   length of the day and how it changed since the day before, next full moon and next new moon.
@@ -79,8 +78,6 @@ How to read it:
 - **Hexagons**: large where it is day, small where it is night.
 - **Outer arc**: the hours of the day when the moon is above your horizon; the moon sits at its present
   position with its present phase.
-- **Drag the ring** to jump to an hour of the day; a full turn is a day. The globe cannot be moved: it follows
-  the time by itself. With the keyboard: arrows ±10 minutes, Page Up / Page Down ±1 hour, Home to return.
 - Tap a tile to open the more-info dialog of the sun or of the moon.
 
 <img src="https://raw.githubusercontent.com/artech-lab/planet-clock-card/main/images/themes.png" alt="The card with a teal and amber theme and with a violet and pink theme" width="700">
@@ -99,7 +96,6 @@ Every option is available in the visual editor. All of them are optional.
 | `show_tiles` | `true` | Show the two tiles of sun and moon |
 | `show_details` | `true` | Show the "Today's light" section |
 | `details_open` | `false` | Section open when the card opens |
-| `auto_return` | `60` | Seconds before the card returns to the present after you move the time; `0` never |
 | `latitude`, `longitude` | home | Show another place; the clock stays that of Home Assistant |
 | `entity` | `sun.sun` | Entity opened by the sun tile |
 | `moon_entity` | Moon integration | Entity opened by the moon tile |
