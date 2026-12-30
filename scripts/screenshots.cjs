@@ -59,11 +59,11 @@ customElements.define("ha-icon", class extends HTMLElement { connectedCallback()
     [t("day.png"), { dark: true, time: at(2026, 11, 30, 14, 20) }],
     [t("light.png"), { dark: false, time: at(2026, 11, 30, 14, 20), lang: "it" }],
     [t("full.png"), { dark: true, time: at(2027, 0, 22, 19, 0) }],
-    [path.join(OUT, "details.png"), { dark: true, time: at(2027, 3, 10, 9, 30), config: { details_open: true, show_hint: false } }],
-    [path.join(OUT, "south-light.png"), { dark: false, time: at(2026, 11, 21, 3, 0), config: { name: "Sydney", show_hint: false },
+    [path.join(OUT, "details.png"), { dark: true, time: at(2027, 3, 10, 9, 30), config: { details_open: true } }],
+    [path.join(OUT, "south-light.png"), { dark: false, time: at(2026, 11, 21, 3, 0), config: { name: "Sydney" },
       where: { latitude: -33.9, longitude: 151.2, time_zone: "Australia/Sydney" } }],
-    [t("teal.png"), { dark: true, time: at(2027, 5, 21, 17, 0), colors: "teal", config: { show_hint: false } }],
-    [t("violet.png"), { dark: false, time: at(2027, 5, 21, 17, 0), colors: "violet", config: { show_hint: false } }]
+    [t("teal.png"), { dark: true, time: at(2027, 5, 21, 17, 0), colors: "teal" }],
+    [t("violet.png"), { dark: false, time: at(2027, 5, 21, 17, 0), colors: "violet" }]
   ];
   await Promise.all(jobs.map((j) => shot(j[0], j[1])));
 

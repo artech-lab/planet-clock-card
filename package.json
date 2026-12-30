@@ -1,6 +1,6 @@
 {
   "name": "planet-clock-card",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Home Assistant card with the Earth, the night and the moon on a 24-hour dial: sunrise, sunset, golden hour and moon phases, computed locally.",
   "private": true,
   "license": "GPL-3.0-or-later",

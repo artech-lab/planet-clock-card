@@ -248,7 +248,7 @@ test("the editor saves only what differs", () => {
     show_moon: true, grid_options: { columns: 12 } };
   assert.deepEqual(plain(api.pccCleanConfig(Object.assign({}, api.PCC_DEFAULTS, old))),
     { type: "custom:planet-clock-card", moon_entity: "sensor.moon", grid_options: { columns: 12 } });
-  assert.deepEqual(plain(api.pccCleanConfig({ show_hint: false, name: "", auto_return: 0 })), { show_hint: false, auto_return: 0 });
+  assert.deepEqual(plain(api.pccCleanConfig({ show_hours: false, name: "", auto_return: 0 })), { show_hours: false, auto_return: 0 });
 });
 
 test("source file is clean UTF-8 (no BOM, LF, no invisible characters)", () => {

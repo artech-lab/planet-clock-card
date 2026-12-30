@@ -28,7 +28,7 @@
  * are written as \u escapes with a comment; `npm test` checks the encoding.
  */
 
-const PCC_VERSION = "1.0.0";
+const PCC_VERSION = "1.1.0";
 const PCC_TAG = "planet-clock-card";
 const PCC_EDITOR_TAG = PCC_TAG + "-editor";
 const PCC_REPO_URL = "https://github.com/artech-lab/planet-clock-card";
@@ -43,7 +43,6 @@ const PCC_DEFAULTS = {
   show_tiles: true,
   show_details: true,
   details_open: false,
-  show_hint: true,
   auto_return: 60
 };
 
@@ -70,7 +69,6 @@ const PCC_I18N = {
     dur_min: "{m} min",
     dur_hours: "{h} h {m}",
     now: "Back to now",
-    hint: "The hexagons shrink where it is night. Drag to change the time.",
     dial: "Time shown on the globe",
     globe: "The Earth seen from above the pole, with the night side",
     dial_value: "{d}, {t}. {s}",
@@ -102,7 +100,6 @@ const PCC_I18N = {
     ed_show_tiles: "Sun and moon tiles",
     ed_show_details: "Today's light section",
     ed_details_open: "Section open at start",
-    ed_show_hint: "Hint at the bottom",
     ed_auto_return: "Seconds before returning to now (0: never)",
     ed_latitude: "Latitude",
     ed_longitude: "Longitude",
@@ -131,7 +128,6 @@ const PCC_I18N = {
     dur_min: "{m} min",
     dur_hours: "{h} h {m}",
     now: "Torna ad adesso",
-    hint: "Dove è notte gli esagoni si fanno piccoli. Trascina per cambiare ora.",
     dial: "Ora mostrata sul globo",
     globe: "La Terra vista dal polo, con la parte in ombra",
     dial_value: "{d}, {t}. {s}",
@@ -163,7 +159,6 @@ const PCC_I18N = {
     ed_show_tiles: "Riquadri di sole e luna",
     ed_show_details: "Sezione La luce di oggi",
     ed_details_open: "Sezione aperta all'avvio",
-    ed_show_hint: "Suggerimento in fondo",
     ed_auto_return: "Secondi prima di tornare ad adesso (0: mai)",
     ed_latitude: "Latitudine",
     ed_longitude: "Longitudine",
@@ -192,7 +187,6 @@ const PCC_I18N = {
     dur_min: "{m} Min.",
     dur_hours: "{h} Std. {m}",
     now: "Zurück zu jetzt",
-    hint: "Wo Nacht ist, werden die Sechsecke klein. Ziehen ändert die Uhrzeit.",
     dial: "Auf dem Globus gezeigte Uhrzeit",
     globe: "Die Erde vom Pol aus gesehen, mit der Nachtseite",
     dial_value: "{d}, {t}. {s}",
@@ -224,7 +218,6 @@ const PCC_I18N = {
     ed_show_tiles: "Kacheln für Sonne und Mond",
     ed_show_details: "Abschnitt Das Licht heute",
     ed_details_open: "Abschnitt beim Start geöffnet",
-    ed_show_hint: "Hinweis unten",
     ed_auto_return: "Sekunden bis zur Rückkehr zu jetzt (0: nie)",
     ed_latitude: "Breite",
     ed_longitude: "Länge",
@@ -991,10 +984,10 @@ button:focus-visible, .ring:focus-visible { outline: 2px solid var(--primary-col
   color: var(--pcc-sun-text); background: rgba(255, 179, 0, .2); }
 .stage { position: relative; margin: 0 -16px; display: flex; justify-content: center; }
 canvas { display: block; flex: none; }
-.ring, .globe { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; cursor: grab; }
-.ring { width: calc(316px * var(--k, 1)); height: calc(316px * var(--k, 1)); touch-action: none; }
-.globe { width: calc(200px * var(--k, 1)); height: calc(200px * var(--k, 1)); touch-action: pan-y; }
-.drag .ring, .drag .globe { cursor: grabbing; }
+.ring, .globe { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; }
+.ring { width: calc(316px * var(--k, 1)); height: calc(316px * var(--k, 1)); cursor: grab; touch-action: none; }
+.globe { width: calc(212px * var(--k, 1)); height: calc(212px * var(--k, 1)); cursor: default; touch-action: auto; }
+.drag .ring { cursor: grabbing; }
 .tiles { display: flex; flex-wrap: wrap; gap: 8px; }
 .tile { flex: 1 1 140px; min-width: 0; min-height: 56px; box-sizing: border-box; border-radius: 12px; padding: 8px 10px;
   display: flex; align-items: center; gap: 10px; }
@@ -1163,13 +1156,11 @@ class PlanetClockCard extends HTMLElement {
     <button type="button" class="sec-btn" id="sec" aria-expanded="${this._open}" aria-controls="cells"><ha-icon icon="mdi:sun-clock-outline"></ha-icon><span class="sec-t">${T("details")}</span><span class="sec-x" id="secx"></span><ha-icon class="chev" icon="mdi:chevron-up"></ha-icon></button>
     <div class="cells" id="cells"${this._open ? "" : " hidden"}>${model.map((x) => `<div class="cell" data-cell="${x.id}"><div class="l"><ha-icon icon="${x.icon}"></ha-icon><span>${T(x.id)}</span></div><div class="v"></div><div class="n"></div></div>`).join("")}</div>
   </div>` : ""}
-  ${c.show_hint ? `<div class="hint">${T("hint")}</div>` : ""}
 </ha-card>`;
     this._el("name").textContent = c.name === undefined || c.name === null || c.name === "" ? this._t("title") : c.name;
     this._canvas = this._el("cv");
     this._width = 0;
-    this._pointer(this._el("ring"), true);
-    this._pointer(this._el("globe"), false);
+    this._pointer(this._el("ring"));
     this._el("ring").addEventListener("keydown", (ev) => this._key(ev));
     this._resize();
   }
@@ -1398,40 +1389,33 @@ class PlanetClockCard extends HTMLElement {
     this._anim = requestAnimationFrame(step);
   }
 
-  /* Angle of the pointer around the centre, as an hour angle, and distance. */
-  _polar(ev) {
+  /* Angle of the pointer around the centre, as an hour angle. */
+  _angle(ev) {
     const r = this._canvas.getBoundingClientRect();
     const k = r.width / PCC_W;
     const x = (ev.clientX - r.left) / k - PCC_CX;
     const y = (ev.clientY - r.top) / k - PCC_CY;
-    return { a: Math.atan2(this._place.lat < 0 ? x : -x, -y), r: Math.hypot(x, y) };
+    return Math.atan2(this._place.lat < 0 ? x : -x, -y);
   }
 
-  /* On the ring the hand jumps under the finger; on the globe the Earth turns
-     with it, and a vertical swipe still scrolls the page. */
-  _pointer(el, jump) {
-    const turnTo = (d) => {
+  /* The hand jumps under the finger that touches the ring. The globe covers the
+     ring and has no listeners: it only follows the time, and the page scrolls. */
+  _pointer(el) {
+    const turnTo = (ev) => {
+      const now = this._time === null ? Date.now() : this._time;
+      let d = this._angle(ev) - pccHourAngle(now, this._place.lon);
       d -= PCC_TAU * Math.round(d / PCC_TAU);
-      if (d) this._go((this._time === null ? Date.now() : this._time) + d / PCC_TAU * PCC_DAY);
+      if (d) this._go(now + d / PCC_TAU * PCC_DAY);
     };
-    const hour = () => pccHourAngle(this._time === null ? Date.now() : this._time, this._place.lon);
     el.addEventListener("pointerdown", (ev) => {
       if (ev.button) return;
       cancelAnimationFrame(this._anim);
-      const p = this._polar(ev);
-      this._grab = { id: ev.pointerId, a: p.a };
+      this._grab = ev.pointerId;
       try { el.setPointerCapture(ev.pointerId); } catch (e) { /* synthetic pointer */ }
       this._el("stage").classList.add("drag");
-      if (jump) turnTo(p.a - hour());
+      turnTo(ev);
     });
-    el.addEventListener("pointermove", (ev) => {
-      if (!this._grab || this._grab.id !== ev.pointerId) return;
-      const p = this._polar(ev);
-      if (jump) { turnTo(p.a - hour()); return; }
-      if (p.r < 12) { this._grab.a = p.a; return; }
-      turnTo(p.a - this._grab.a);
-      this._grab.a = p.a;
-    });
+    el.addEventListener("pointermove", (ev) => { if (this._grab === ev.pointerId) turnTo(ev); });
     const end = () => { this._grab = null; this._el("stage").classList.remove("drag"); };
     ["pointerup", "pointercancel", "lostpointercapture"].forEach((n) => el.addEventListener(n, end));
   }
@@ -1489,7 +1473,7 @@ function pccEditorSchema() {
       { name: "land_color", selector: { ui_color: {} } }
     ] },
     { type: "expandable", name: "", title: "display", icon: "mdi:eye-outline", schema: [
-      { type: "grid", name: "", schema: ["show_moon", "show_hours", "show_tiles", "show_details", "details_open", "show_hint"].map(bool) },
+      { type: "grid", name: "", schema: ["show_moon", "show_hours", "show_tiles", "show_details", "details_open"].map(bool) },
       { name: "auto_return", selector: { number: { min: 0, max: 600, step: 5, mode: "box", unit_of_measurement: "s" } } }
     ] },
     { type: "expandable", name: "", title: "place", icon: "mdi:map-marker-outline", schema: [

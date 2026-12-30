@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
+### Changed
+
+- The globe can no longer be turned by hand: it follows the time by itself, and a finger on it scrolls the
+  page. The ring still changes the time.
+
+### Removed
+
+- The hint at the bottom of the card and its option `show_hint`; the option is ignored if still present.
+
 ## [1.0.0] - 2026-12-30
 
 First public release.
@@ -24,5 +35,6 @@ First public release.
 - Another place than home with `latitude` and `longitude`.
 - Visual editor, keyboard control, English, Italian and German.
 
-[Unreleased]: https://github.com/artech-lab/planet-clock-card/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/artech-lab/planet-clock-card/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/artech-lab/planet-clock-card/releases/tag/v1.1.0
 [1.0.0]: https://github.com/artech-lab/planet-clock-card/releases/tag/v1.0.0

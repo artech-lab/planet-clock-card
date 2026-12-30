@@ -24,8 +24,8 @@ moment. Nothing to configure, nothing to download, no cloud.
 - **The sky of your day**: a softly blended 24-hour ring with the light at your home, hour by hour.
 - **The moon as it is**: real phase and illumination, and an outer arc over the hours when it is above the
   horizon.
-- **Explore**: drag the ring to a time, or turn the globe to move through the days. The card returns to the
-  present after a minute, or with a tap.
+- **Explore**: drag the ring to a time and the globe follows; keep going round to reach the next or the previous
+  day. The card returns to the present after a minute, or with a tap.
 - **What matters, in words**: time left to the next sunrise or sunset, and two tiles for sun and moon.
 - **Today's light**, a section you can open: first and last light, sunrise, solar noon, sunset, golden hour,
   length of the day and how it changed since the day before, next full moon and next new moon.
@@ -79,8 +79,8 @@ How to read it:
 - **Hexagons**: large where it is day, small where it is night.
 - **Outer arc**: the hours of the day when the moon is above your horizon; the moon sits at its present
   position with its present phase.
-- **Drag the ring** to jump to an hour of the day. **Turn the globe** to move forwards or backwards: a full
-  turn is a day. With the keyboard: arrows ±10 minutes, Page Up / Page Down ±1 hour, Home to return.
+- **Drag the ring** to jump to an hour of the day; a full turn is a day. The globe cannot be moved: it follows
+  the time by itself. With the keyboard: arrows ±10 minutes, Page Up / Page Down ±1 hour, Home to return.
 - Tap a tile to open the more-info dialog of the sun or of the moon.
 
 <img src="https://raw.githubusercontent.com/artech-lab/planet-clock-card/main/images/themes.png" alt="The card with a teal and amber theme and with a violet and pink theme" width="700">
@@ -99,7 +99,6 @@ Every option is available in the visual editor. All of them are optional.
 | `show_tiles` | `true` | Show the two tiles of sun and moon |
 | `show_details` | `true` | Show the "Today's light" section |
 | `details_open` | `false` | Section open when the card opens |
-| `show_hint` | `true` | Show the hint at the bottom |
 | `auto_return` | `60` | Seconds before the card returns to the present after you move the time; `0` never |
 | `latitude`, `longitude` | home | Show another place; the clock stays that of Home Assistant |
 | `entity` | `sun.sun` | Entity opened by the sun tile |

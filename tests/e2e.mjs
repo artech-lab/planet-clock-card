@@ -72,6 +72,7 @@ assert.equal(await q("#bigl"), "to sunset");
 assert.match(await q("#su1"), /^Sunset 16:\d\d$/);
 assert.equal(await q("#mo1"), "Last quarter");
 assert.equal(await q("#now"), null, "no reset button while the card shows now");
+assert.equal(await q(".hint"), null, "no hint at the bottom");
 assert.equal(await page.evaluate(() => window.card.shadowRoot.querySelectorAll('[id="play"], .play').length), 0);
 assert.ok((await pixel(215, 63))[2] > 180, "the ring is blue near noon");
 assert.ok(Math.max(...(await pixel(215, 309)).slice(0, 3)) < 90, "and dark near midnight");
@@ -116,18 +117,33 @@ await page.clock.runFor(62000);
 assert.equal(await q("#sub"), "Dec 30, 15:21", "back to now after a minute");
 console.log("ok - drag, reset, automatic return");
 
-// 4. turning the globe, and the days change going round
+// 4. the globe cannot be moved: it only follows the time, and the page scrolls under the finger
 c = await dial();
-await page.mouse.move(c.x, c.y - 60 * c.k);
+const still = await q("#sub");
+for (const r of [60, 98]) {
+  await page.mouse.move(c.x, c.y - r * c.k);
+  await page.mouse.down();
+  await page.mouse.move(c.x - r * c.k, c.y, { steps: 6 });
+  await page.mouse.up();
+  await page.clock.runFor(50);
+  assert.equal(await q("#sub"), still, "dragging the globe does nothing at " + r);
+}
+assert.equal(await q("#now"), null);
+assert.deepEqual(await page.evaluate(() => {
+  const s = getComputedStyle(window.card.shadowRoot.getElementById("globe"));
+  return [s.touchAction, s.cursor];
+}), ["auto", "default"]);
+/* going round the ring, instead, changes the day */
+await page.mouse.move(c.x, c.y - 123 * c.k);
 await page.mouse.down();
 for (let i = 1; i <= 36; i++) {
   const a = i / 36 * 2 * Math.PI;
-  await page.mouse.move(c.x - 60 * c.k * Math.sin(a), c.y - 60 * c.k * Math.cos(a));
+  await page.mouse.move(c.x - 123 * c.k * Math.sin(a), c.y - 123 * c.k * Math.cos(a));
   await page.clock.runFor(20);
 }
 await page.mouse.up();
 await page.clock.runFor(50);
-assert.match(await q("#sub"), /^Dec 31, 15:2\d$/, "a full turn is a day");
+assert.match(await q("#sub"), /^Dec 31, 12:\d\d$/, "a full turn of the ring is a day");
 console.log("ok - globe");
 
 // 5. keyboard
@@ -159,10 +175,9 @@ assert.notEqual(await q("#cells"), null, "a state update does not close it");
 console.log("ok - details");
 
 // 7. options, languages
-await mount({ show_moon: false, show_details: false, show_hint: false, name: "<i>Sky</i>" }, "it");
+await mount({ show_moon: false, show_details: false, name: "<i>Sky</i>" }, "it");
 assert.equal(await q("#name"), "<i>Sky</i>", "the title is text, not HTML");
 assert.equal(await page.evaluate(() => window.card.shadowRoot.querySelectorAll(".tile").length), 1);
-assert.equal(await q(".hint"), null);
 assert.match(await q("#su1"), /^Tramonto /);
 await mount({ entity: "sun.sun", moon_entity: "sensor.moon" }, "de");
 assert.match(await q("#su1"), /^Untergang /);
