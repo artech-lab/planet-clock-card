@@ -1,0 +1,26 @@
+{
+  "name": "planet-clock-card",
+  "version": "1.0.0",
+  "description": "Home Assistant card with the Earth, the night and the moon on a 24-hour dial: sunrise, sunset, golden hour and moon phases, computed locally.",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://github.com/artech-lab/planet-clock-card",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/artech-lab/planet-clock-card.git"
+  },
+  "keywords": ["home-assistant", "hacs", "lovelace", "custom-card", "clock", "sun", "moon", "sunrise", "sunset", "moon-phase", "globe"],
+  "scripts": {
+    "check": "node --check dist/planet-clock-card.js",
+    "test": "node --test tests/card.test.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "screenshots": "node scripts/screenshots.cjs"
+  },
+  "devDependencies": {
+    "@mdi/js": "^7.4.47",
+    "playwright": "^1.50.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

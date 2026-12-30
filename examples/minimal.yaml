@@ -1,0 +1,2 @@
+# Nothing to configure: position, time zone, language and colours come from Home Assistant.
+type: custom:planet-clock-card
